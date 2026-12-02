@@ -1,0 +1,81 @@
+name: package-check
+
+on:
+  push:
+    branches: [main, 'release/**']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  package-check:
+    runs-on: ${{ matrix.python-version == '3.9' && 'ubuntu-22.04' || 'ubuntu-latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ['3.9', '3.11', '3.12']
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Build source and wheel distributions
+        run: |
+          python -m pip install build
+          python -m build --sdist --wheel
+          sha256sum dist/* > SHA256SUMS.txt
+      - name: Install each distribution outside the source checkout and smoke-test
+        run: |
+          set -euo pipefail
+          root="$PWD"
+          for kind in wheel sdist; do
+            if [[ "$kind" == wheel ]]; then
+              packages=("$root"/dist/*.whl)
+            else
+              packages=("$root"/dist/*.tar.gz)
+            fi
+            [[ ${#packages[@]} -eq 1 && -f "${packages[0]}" ]]
+            environment="$RUNNER_TEMP/r2d-$kind"
+            python -m venv "$environment"
+            "$environment/bin/python" -m pip install --no-deps "${packages[0]}"
+            "$environment/bin/python" -m pip check
+            work="$(mktemp -d "$RUNNER_TEMP/r2d-smoke-$kind-XXXXXX")"
+            (
+              cd "$work"
+              "$environment/bin/python" -c 'import r2d.report_context; import r2d.scoring'
+              "$environment/bin/r2d" init brief.json
+              "$environment/bin/r2d" validate brief.json
+              "$environment/bin/r2d" score brief.json --json > score.json
+              "$environment/bin/r2d" report brief.json --output report.md
+              "$environment/bin/python" -m r2d validate brief.json
+              "$environment/bin/python" -c 'import json; from pathlib import Path; score=json.loads(Path("score.json").read_text()); assert score["max"] == 24; assert score["total"] == 23; text=Path("report.md").read_text(); assert "## Decision context" in text; assert "## Alternatives and trade-offs" in text; assert "Feedback log filled (declared): no" in text; assert "uncalibrated decision-support heuristic" in text'
+            )
+          done
+      - name: Run complete tests from the unpacked source distribution
+        run: |
+          set -euo pipefail
+          unpack="$RUNNER_TEMP/r2d-unpacked"
+          mkdir -p "$unpack"
+          archives=(dist/*.tar.gz)
+          [[ ${#archives[@]} -eq 1 ]]
+          tar -xzf "${archives[0]}" -C "$unpack"
+          trees=("$unpack"/*)
+          [[ ${#trees[@]} -eq 1 && -d "${trees[0]}" ]]
+          cd "${trees[0]}"
+          "$RUNNER_TEMP/r2d-sdist/bin/python" -m unittest discover -s tests -v
+      - name: Retain CI build artifacts and checksums (not a release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: package-check-python-${{ matrix.python-version }}
+          path: |
+            dist/*
+            SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
