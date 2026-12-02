@@ -5,6 +5,7 @@ import json
 from urllib.parse import urlparse
 
 from .schema import validate
+from .report_context import decision_context_lines
 
 
 def vetoes(doc: dict) -> list[str]:
@@ -168,6 +169,7 @@ def render_markdown(doc: dict, report: dict) -> str:
     lines += [f"- {item}" for item in report["veto_items"]] or ["- None"]
     lines += ["", "## Top gaps", ""]
     lines += [f"- {item}" for item in report["top_gaps"]] or ["- None"]
+    lines += decision_context_lines(doc)
     lines += ["", "## Claims and source-check declarations", ""]
     for claim in doc["claims"]:
         source = claim.get("source_url") or claim.get("source")
