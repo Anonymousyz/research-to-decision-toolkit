@@ -6,9 +6,12 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.python-version == '3.9' && 'ubuntu-22.04' || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
@@ -23,3 +26,51 @@ jobs:
       - run: r2d validate examples/fictional-ai-governance-research-to-decision/decision_brief.json
       - run: r2d score examples/fictional-ai-governance-research-to-decision/decision_brief.json --json > /tmp/score.json
       - run: r2d report examples/fictional-ai-governance-research-to-decision/decision_brief.json --output /tmp/report.md
+
+  report-failure:
+    needs: validate
+    if: ${{ failure() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      pull-requests: write
+    steps:
+      - name: Post failed-job diagnostics without checking out repository code
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const {owner, repo} = context.repo;
+            const jobs = await github.paginate(github.rest.actions.listJobsForWorkflowRun, {
+              owner, repo, run_id: context.runId, filter: 'latest', per_page: 100
+            });
+            const failed = jobs.filter(job => job.conclusion === 'failure');
+            if (!failed.length) return;
+            const parts = [
+              '## Validation failure diagnostics',
+              `Run: ${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`,
+              `PR head: ${context.payload.pull_request.head.sha}`,
+              'Validation remains failed. This comment does not approve merging or publishing.'
+            ];
+            for (const job of failed.slice(0, 3)) {
+              parts.push(`### ${job.name}`, `Job: ${job.html_url}`);
+              for (const step of job.steps || []) {
+                if (step.conclusion === 'failure') {
+                  parts.push(`Failed step ${step.number}: ${step.name}`);
+                }
+              }
+              try {
+                const response = await github.rest.actions.downloadJobLogsForWorkflowRun({
+                  owner, repo, job_id: job.id
+                });
+                const text = typeof response.data === 'string'
+                  ? response.data : Buffer.from(response.data).toString('utf8');
+                parts.push('Log tail (truncated to 10000 characters):',
+                  '```text', text.slice(-10000).replace(/```/g, '~~~'), '```');
+              } catch (error) {
+                parts.push(`Log download unavailable (HTTP ${error.status || 'unknown'}); see failed step above.`);
+              }
+            }
+            await github.rest.issues.createComment({
+              owner, repo, issue_number: context.issue.number,
+              body: parts.join('\n\n')
+            });
