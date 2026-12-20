@@ -139,6 +139,9 @@ flowchart TB
 | 测试 | [`tests/`](tests/):schema、评分不变量、否决、报告与文档边界 |
 | 持续集成 | [`.github/workflows/validate.yml`](.github/workflows/validate.yml)(Python 3.9/3.11/3.12) |
 | 方法边界 | [`docs/method_status.md`](docs/method_status.md) |
+| 五步研究与证据评级 | [`docs/research_evidence_workflow.md`](docs/research_evidence_workflow.md) | Collect → Communicate、A/B/C/D 评级、同级冲突裁决与图表映射 |
+| 问题还原与认知纪律 | [`docs/cognitive_bias_and_tools_guide.md`](docs/cognitive_bias_and_tools_guide.md) | 三层还原问题、单工具原则、反方视角边界与停止堆模型 |
+| 证据台账与冲突模板 | [`templates/conflict-resolution-and-evidence-log.md`](templates/conflict-resolution-and-evidence-log.md) | 可复制 Evidence Log、冲突裁决表与结论条目最小单元 |
 | 与 AI 就绪度评估的衔接 | [`docs/using_r2d_after_ai_prototype_review.md`](docs/using_r2d_after_ai_prototype_review.md) |
 | 路线图 | [`docs/roadmap.md`](docs/roadmap.md) |
 

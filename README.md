@@ -99,6 +99,9 @@ The workflow helps you:
 | Method boundary | [`docs/method_status.md`](docs/method_status.md) | Explain what the score can and cannot establish |
 | AI deployment context | [`docs/using_r2d_after_ai_prototype_review.md`](docs/using_r2d_after_ai_prototype_review.md) | Show how a prototype-readiness assessment becomes a separate human decision packet |
 | Quickstart | [`docs/quickstart.md`](docs/quickstart.md) | Create and validate a first fictional decision brief |
+| Research workflow | [`docs/research_evidence_workflow.md`](docs/research_evidence_workflow.md) | Collect → Analyze → Validate → Structure → Communicate, A/B/C/D rating, and conflict rules |
+| Cognitive framing | [`docs/cognitive_bias_and_tools_guide.md`](docs/cognitive_bias_and_tools_guide.md) | Three-layer problem reconstruction, one-tool discipline, and stop rules |
+| Evidence & conflict template | [`templates/conflict-resolution-and-evidence-log.md`](templates/conflict-resolution-and-evidence-log.md) | Copyable Evidence Log, same-tier conflict table, and minimal conclusion unit |
 | Sources | [`SOURCES.md`](SOURCES.md) | Where the method comes from |
 | Roadmap | [`docs/roadmap.md`](docs/roadmap.md) | What this repo will become next |
 
