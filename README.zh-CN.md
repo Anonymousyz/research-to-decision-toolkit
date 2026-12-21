@@ -9,12 +9,12 @@
 
 项目状态、适用边界和反馈方式见 [STATUS.md](STATUS.md)。
 
-这是一个本地优先的工具包，用于把研究、政策分析、产品调研和 AI 部署材料整理成决策包。负责人可以据此核对证据、比较方案、提出质疑，并留下会后仍能使用的记录。
+本地优先的命令行与模板工具包，用于将研究、政策分析、产品调研和 AI 部署材料整理为决策简报，便于负责人核对证据、比较方案、提出质疑，并保留可供会后追溯的记录。
 
-研究材料已经不少时，仍常常答不上这些问题：要做什么决定、有哪些备选、由谁决定、不决定会怎样、什么证据会改变结论，以及会后留下什么。R2D 为这些要素提供固定结构。
+研究材料较多时，常见缺口是尚未明确待决事项、备选方案、责任归属、维持现状的后果、反证条件及会后留档。R2D 为这些要素提供统一结构。
 
 > [!IMPORTANT]
-> 固定的 24 分是作者设计、未经校准的结构完整度启发式。“结构上可进入决策会议”不等于方案正确、合规或可以执行。来源核查字段由人工填写；CLI 不抓取或验证 URL 内容。方法边界见 [`docs/method_status.md`](docs/method_status.md)。
+> 固定的 24 分系作者设计的结构完整度检查规则（未经实证校准）。“结构上可进入决策会议”不等于方案正确、合规或可以执行。来源核查字段由人工填写；CLI 不抓取或验证 URL 内容。方法边界见 [`docs/method_status.md`](docs/method_status.md)。
 
 ## 生成一份示例决策包
 
@@ -76,7 +76,7 @@ R2D 不承担项目管理。它把证据、判断、备选方案和会后行动�
 3. 用[决策备忘录](templates/decision-memo.md)形成决定。
 4. 用[产物简报](templates/public-artifact-brief.md)确定产出形式。
 5. 用[论证质量门](modules/argument-quality/)检查推理、边界与反证。
-6. 跑一遍[判断写作五遍审查](modules/judgment-writing/)。结论撑不住，就回去补研究，不要只润色。
+6. 运行[判断写作五遍审查](modules/judgment-writing/)。论证不足时应补充研究，不宜仅作文字润色。
 7. 用[决策就绪计分卡](scorecards/decision-readiness-scorecard.md)判断是否可以进入决策会议。
 8. 发布后，把反馈记进[反馈日志](templates/feedback-log.md)。
 
@@ -105,7 +105,7 @@ Top gaps:
 
 命令、退出码与 v0.6 扩展见 [`docs/cli.md`](docs/cli.md)。
 
-## 24 分到底在测什么
+## 24 分检查项说明
 
 CLI 检查四个区块的结构完整度，每块 6 分。三条结构性否决在任何得分下都会阻止“就绪”判定；18/24 是结构检查的阈值：
 
@@ -118,7 +118,7 @@ flowchart TB
         A4["产物与反馈<br/>产物形式、负责人、验收标准、<br/>反馈渠道、反馈日志"]
     end
     areas --> S{"结构性否决?<br/>决策主体为空 · 默认结果为空 ·<br/>没有任何论断说明什么证据会改变结论"}
-    S -- "命中任意一条" --> V["未就绪:存在否决项<br/>(无论总分多少)"]
+    S -- "命中任意一条" --> V["未就绪：存在否决项<br/>（无论总分多少）"]
     S -- "无否决且 ≥ 18/24" --> R["结构上可进入决策会议"]
     S -- "无否决且 < 18/24" --> W["先修订再开会"]
 ```
@@ -127,23 +127,23 @@ flowchart TB
 
 ## 仓库地图
 
-| 用途 | 位置 |
-|---|---|
-| 方法立场 | [`MANIFESTO.md`](MANIFESTO.md) |
-| 四层模板 | [`templates/`](templates/):问题界定、证据矩阵、决策备忘录、产物简报、反馈日志 |
-| 决策评审模块 | [`modules/decision-review/`](modules/decision-review/):备选方案、脆弱假设、预先推演失败情境、红队提示词 |
-| 论证质量模块 | [`modules/argument-quality/`](modules/argument-quality/):概念/证据/行动三道门 + 论证链 |
-| 判断写作模块 | [`modules/judgment-writing/`](modules/judgment-writing/):A/B 路径 + 五遍审查 |
-| CLI 源码 | [`src/r2d`](src/r2d),文档见 [`docs/cli.md`](docs/cli.md) |
-| 虚构端到端案例 | [`examples/fictional-ai-governance-research-to-decision/`](examples/fictional-ai-governance-research-to-decision/) |
-| 测试 | [`tests/`](tests/):schema、评分不变量、否决、报告与文档边界 |
-| 持续集成 | [`.github/workflows/validate.yml`](.github/workflows/validate.yml)(Python 3.9/3.11/3.12) |
-| 方法边界 | [`docs/method_status.md`](docs/method_status.md) |
-| 五步研究与证据评级 | [`docs/research_evidence_workflow.md`](docs/research_evidence_workflow.md) | Collect → Communicate、A/B/C/D 评级、同级冲突裁决与图表映射 |
-| 问题还原与认知纪律 | [`docs/cognitive_bias_and_tools_guide.md`](docs/cognitive_bias_and_tools_guide.md) | 三层还原问题、单工具原则、反方视角边界与停止堆模型 |
-| 证据台账与冲突模板 | [`templates/conflict-resolution-and-evidence-log.md`](templates/conflict-resolution-and-evidence-log.md) | 可复制 Evidence Log、冲突裁决表与结论条目最小单元 |
-| 与 AI 就绪度评估的衔接 | [`docs/using_r2d_after_ai_prototype_review.md`](docs/using_r2d_after_ai_prototype_review.md) |
-| 路线图 | [`docs/roadmap.md`](docs/roadmap.md) |
+| 用途 | 位置 | 说明 |
+|---|---|---|
+| 方法立场 | [`MANIFESTO.md`](MANIFESTO.md) | 方法目标与使用原则 |
+| 四层模板 | [`templates/`](templates/) | 问题界定、证据矩阵、决策备忘录、产物简报、反馈日志 |
+| 决策评审模块 | [`modules/decision-review/`](modules/decision-review/) | 备选方案、脆弱假设、预先推演失败情境、红队提示词 |
+| 论证质量模块 | [`modules/argument-quality/`](modules/argument-quality/) | 概念/证据/行动三道门 + 论证链 |
+| 判断写作模块 | [`modules/judgment-writing/`](modules/judgment-writing/) | A/B 路径 + 五遍审查 |
+| CLI 源码 | [`src/r2d`](src/r2d) | 文档见 [`docs/cli.md`](docs/cli.md) |
+| 虚构端到端案例 | [`examples/fictional-ai-governance-research-to-decision/`](examples/fictional-ai-governance-research-to-decision/) | 虚构全流程示例 |
+| 测试 | [`tests/`](tests/) | schema、评分不变量、否决、报告与文档边界 |
+| 持续集成 | [`.github/workflows/validate.yml`](.github/workflows/validate.yml) | Python 3.9/3.11/3.12 自动校验 |
+| 方法边界 | [`docs/method_status.md`](docs/method_status.md) | 24 分规则适用边界说明 |
+| 5 步研究与证据分级 | [`docs/research_evidence_workflow.md`](docs/research_evidence_workflow.md) | Collect → Communicate、A/B/C/D 分级、同级冲突处理与图表映射 |
+| 问题还原与认知纪律 | [`docs/cognitive_bias_and_tools_guide.md`](docs/cognitive_bias_and_tools_guide.md) | 三层还原问题、单工具原则、反方视角边界与停止规则 |
+| 证据台账与冲突模板 | [`templates/conflict-resolution-and-evidence-log.md`](templates/conflict-resolution-and-evidence-log.md) | 可复制 Evidence Log、冲突处理表与结论条目最小单元 |
+| 与 AI 就绪度评估的衔接 | [`docs/using_r2d_after_ai_prototype_review.md`](docs/using_r2d_after_ai_prototype_review.md) | 评估结果转为独立决策简报的衔接说明 |
+| 路线图 | [`docs/roadmap.md`](docs/roadmap.md) | 后续迭代计划 |
 
 ## 边界
 
