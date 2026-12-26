@@ -1,8 +1,8 @@
 # Using Research-to-Decision after an AI prototype review
 
-> **Note:** The historical `ai-prototype-to-production-toolkit` repository has been archived (read-only). For active pre-launch red-team checks, use [AI Launch Red Team](https://github.com/Anonymousyz/ai-launch-red-team) instead.
+> **Note:** The historical `ai-prototype-to-production-toolkit` repository has been retired to private archive. For active pre-launch red-team checks, use [AI Launch Red Team](https://github.com/Anonymousyz/ai-launch-red-team) instead.
 
-The [AI Prototype-to-Production Toolkit](https://github.com/Anonymousyz/ai-prototype-to-production-toolkit) (archived) asks whether an AI system has the evidence and controls needed to move beyond a demo. This toolkit is useful when the answer has to become a decision packet for accountable humans.
+An AI launch readiness review (such as [AI Launch Red Team](https://github.com/Anonymousyz/ai-launch-red-team) or a structured prototype readiness checklist) asks whether an AI system has the evidence and controls needed to move beyond a demo. This toolkit is useful when the answer has to become a decision packet for accountable humans.
 
 The two tools do different jobs:
 
